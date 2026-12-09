@@ -667,7 +667,8 @@ def upload_cmd(
         _print_verify(sch.verify(youtube_service(cfg), state), state, cfg.channel.timezone)
         return
     try:
-        p = sch.load_plan(cfg, proj, plan_path, no_schedule=no_schedule)
+        done = {k for k, v in state.items() if isinstance(v, dict) and v.get("video_id")}
+        p = sch.load_plan(cfg, proj, plan_path, no_schedule=no_schedule, uploaded=done)
     except (sch.PlanError, FileNotFoundError) as exc:
         console.print(f"[red]Plan problems in {plan_path}:[/red]\n{exc}")
         raise typer.Exit(code=1) from exc

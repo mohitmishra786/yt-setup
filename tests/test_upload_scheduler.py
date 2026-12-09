@@ -128,6 +128,17 @@ def test_plan_rejects_bad_input(project: Project) -> None:
         assert needle in text
 
 
+def test_past_date_ok_once_uploaded(project: Project) -> None:
+    """Old items keep their (now past) dates in upload.json; adding new items must still load."""
+    old = {"key": "video", "file": "final.mp4", "publish_at": "2026-10-03 10:00",
+           "title": "Old video", "description": "", "tags": []}
+    with pytest.raises(sch.PlanError, match="in the past"):
+        sch.load_plan(project.config, project, _plan(project, items=[old]), now=NOW)
+    plan = sch.load_plan(project.config, project, _plan(project, items=[old]), now=NOW,
+                         uploaded={"video"})
+    assert [i.key for i in plan.items] == ["video"]
+
+
 def test_plan_requires_synthetic_decision(project: Project) -> None:
     project.config.publisher.contains_synthetic_media = None
     with pytest.raises(sch.PlanError, match="contains_synthetic_media"):

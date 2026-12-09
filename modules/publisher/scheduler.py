@@ -97,8 +97,10 @@ def tags_length(tags: list[str]) -> int:
 
 def load_plan(
     config: AppConfig, project: Project, plan_path: Path, *, now: datetime | None = None,
-    no_schedule: bool = False,
+    no_schedule: bool = False, uploaded: set[str] | None = None,
 ) -> Plan:
+    """`uploaded`: keys that already have a video id; their publish times are history, not
+    plans, so a past date on them is not an error (they are never uploaded again)."""
     raw = json.loads(plan_path.read_text(encoding="utf-8"))
     pub = config.publisher
     tz = str(raw.get("timezone") or config.channel.timezone)
@@ -149,7 +151,8 @@ def load_plan(
                 errors.append(f"{where}: {{url:{ref}}} must name an earlier item's key")
         when = entry.get("publish_at")
         publish_at = None if no_schedule or not when else parse_when(str(when), tz)
-        if publish_at is not None and publish_at < now + MIN_LEAD:
+        done = key in (uploaded or set())
+        if publish_at is not None and publish_at < now + MIN_LEAD and not done:
             errors.append(
                 f"{where}: publish_at {when} is in the past or under 15 min away "
                 "(YouTube would publish it immediately)"
