@@ -90,12 +90,31 @@ def set_layout(name: str) -> dict:
     return L
 
 
+# Phonetic spelling in a script -> the name shown in captions. Applied in order, so a longer
+# spelling must come before any shorter one it contains (G-C-C before G-C, temp-F-S before F-S).
+CAPTION_NAMES = (
+    ("L-D-preload", "LD_PRELOAD"), ("G-perf-tools", "gperftools"), ("malloc-trim", "malloc_trim"),
+    ("memory-dot-O-O-M-dot-group", "memory.oom.group"), ("Memory-dot-", "memory."), ("-dot-", "."),
+    ("temp-F-S", "tmpfs"), ("F-S", "fs"), ("sys-conf", "sysconf"),
+    ("system-D", "systemd"), ("System-D", "systemd"), ("T-C-malloc", "tcmalloc"),
+    ("G-lib-C", "glibc"), ("J-E-malloc", "jemalloc"), ("G-C-C", "GCC"),
+    ("G-S", "GS"), ("C-plus-plus", "C++"), ("T-L-B", "TLB"),
+    ("C-R-3", "CR3"), ("B-R-K", "brk"), ("M-map", "mmap"),
+    ("Cafe", "Kafe"), ("D-RAM", "DRAM"), ("GO-G-C", "GOGC"),
+    ("Z-G-C", "ZGC"), ("G-one", "G1"), ("G-C", "GC"), ("R-C", "Rc"),
+    ("Em-map", "mmap"), ("em-map", "mmap"), ("em-sync", "msync"),
+    ("S-H-M", "shm"), ("T-H-P", "THP"),
+    ("em-advise", "madvise"), ("K-huge-page-D", "khugepaged"), ("I-D", "ID"), ("S-maps", "smaps"),
+    ("Neo-verse", "Neoverse"), ("F-data-sync", "fdatasync"), ("F-sync", "fsync"),
+    ("F-advise", "fadvise"), ("min-core", "mincore"), ("X-array", "XArray"),
+    ("mem-info", "meminfo"),
+    ("fin-core", "fincore"), ("O-O-M", "OOM"), ("C-group", "cgroup"), ("V-M", "vm"),
+)
+
+
 def caption_word(word: str) -> str:
     """Scripts spell some names phonetically for the voice; captions show the real names."""
-    for spoken, shown in (("G-lib-C", "glibc"), ("J-E-malloc", "jemalloc"), ("G-C-C", "GCC"),
-                          ("G-S", "GS"), ("C-plus-plus", "C++"), ("T-L-B", "TLB"),
-                          ("C-R-3", "CR3"), ("B-R-K", "brk"), ("M-map", "mmap"),
-                          ("Cafe", "Kafe")):
+    for spoken, shown in CAPTION_NAMES:
         word = word.replace(spoken, shown)
     return re.sub(r"[Mm]ee-malloc", "mimalloc", word)
 
